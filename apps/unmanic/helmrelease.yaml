@@ -87,9 +87,12 @@ spec:
           - hosts:
               - *host
     persistence:
+      # Transcode scratch space lives on the shows disk (most tasks are shows) to keep the
+      # writes off the system SSD. It sits inside the shows library, so Unmanic's Path Ignore
+      # plugin skips /.unmanic-cache/ (configured in its UI).
       cache:
         enabled: true
-        existingClaim: unmanic-cache-pvc
+        existingClaim: unmanic-shows-cache-pvc
         globalMounts:
           - path: "/tmp/unmanic"
       config:

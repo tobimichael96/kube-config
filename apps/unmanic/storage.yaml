@@ -113,7 +113,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: unmanic-cache-pv
+  name: unmanic-shows-cache-pv
 spec:
   capacity:
     storage: 10Gi
@@ -123,7 +123,7 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: local-storage
   local:
-    path: /mnt/internal/unmanic/cache
+    path: /mnt/internal/media/shows/.unmanic-cache
   nodeAffinity:
     required:
       nodeSelectorTerms:
@@ -136,11 +136,11 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: unmanic-cache-pvc
+  name: unmanic-shows-cache-pvc
   namespace: unmanic
 spec:
   storageClassName: local-storage
-  volumeName: unmanic-cache-pv
+  volumeName: unmanic-shows-cache-pv
   accessModes:
     - ReadWriteOnce
   resources:
