@@ -3,8 +3,8 @@
 # it keeps advertising the old address and calls connect without audio.
 #
 # This job writes the current public IP into the jitsi-public-ip ConfigMap every
-# 5 minutes. kubectl apply only changes the ConfigMap when the IP differs, and
-# Reloader (configmap.reloader.stakater.com/reload on the JVB deployment) then
+# 15 minutes; each run starts a new pod, so not more often than that. kubectl
+# apply only changes the ConfigMap when the IP differs, and Reloader (configmap.reloader.stakater.com/reload on the JVB deployment) then
 # restarts JVB. Creating the ConfigMap on the first run does not trigger a restart.
 #
 # The ConfigMap is deliberately not in Git: Flux would reset the ip on every
@@ -50,7 +50,7 @@ metadata:
   name: jitsi-public-ip
   namespace: jitsi
 spec:
-  schedule: "*/5 * * * *"
+  schedule: "*/15 * * * *"
   timeZone: Europe/Berlin
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
