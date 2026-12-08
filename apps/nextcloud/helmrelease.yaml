@@ -132,15 +132,9 @@ spec:
     redis:
       enabled: true
       usePassword: false
+      # single node: a read replica only adds replication traffic, Nextcloud talks to the master anyway
+      architecture: standalone
       master:
-        persistence:
-          enabled: false
-      slave:
-        slaveCount: 1
-        persistence:
-          enabled: false
-      replica:
-        replicaCount: 1
         persistence:
           enabled: false
 
