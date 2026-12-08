@@ -123,6 +123,24 @@ spec:
             app:
               - path: /mnt/internal/media
         existingClaim: "sabnzbd-media-pvc"
+      # The media disks, at the same paths Sonarr and Radarr use. Downloads are unpacked
+      # into <disk>/.downloads, so importing is a rename on the same disk instead of a copy,
+      # and none of it touches the system SSD. Unmanic ignores /.downloads/ (Path Ignore
+      # plugin, configured in its UI).
+      films:
+        enabled: true
+        advancedMounts:
+          sabnzbd:
+            app:
+              - path: /mnt/internal/media/films
+        existingClaim: "sabnzbd-films-pvc"
+      shows:
+        enabled: true
+        advancedMounts:
+          sabnzbd:
+            app:
+              - path: /mnt/internal/media/shows
+        existingClaim: "sabnzbd-shows-pvc"
       logs:
         type: emptyDir
         advancedMounts:
