@@ -77,7 +77,7 @@ spec:
     lifecycle: {}
 
     # Number of replicas to be deployed
-    replicaCount: 3
+    replicaCount: 1
 
     image:
       repository: nextcloud
