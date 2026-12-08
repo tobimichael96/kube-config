@@ -4,8 +4,8 @@
 #
 # This job writes the current public IP into the jitsi-public-ip ConfigMap every
 # 15 minutes; each run starts a new pod, so not more often than that. kubectl
-# apply only changes the ConfigMap when the IP differs, and Reloader (configmap.reloader.stakater.com/reload on the JVB deployment) then
-# restarts JVB. Creating the ConfigMap on the first run does not trigger a restart.
+# apply only changes the ConfigMap when the IP differs, and Reloader
+# (configmap.reloader.stakater.com/reload on the JVB deployment) then restarts JVB. Creating the ConfigMap on the first run does not trigger a restart.
 #
 # The ConfigMap is deliberately not in Git: Flux would reset the ip on every
 # reconcile and cause a restart each time.
