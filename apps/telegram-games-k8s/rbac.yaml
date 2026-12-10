@@ -4,7 +4,7 @@
 # or Helm and Flux fight over ownership and Helm prunes it.
 ---
 # Read-only, cluster-wide: game servers live in their own namespaces (minecraft,
-# satisfactory, ...), so the bot discovers managed workloads everywhere.
+# factorio, ...), so the bot discovers managed workloads everywhere.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -39,17 +39,18 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments", "statefulsets"]
     verbs: ["patch"]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: telegram-games-k8s-control
-  namespace: satisfactory
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: telegram-games-k8s-control
-subjects:
-  - kind: ServiceAccount
-    name: telegram-games-k8s
-    namespace: telegram-games-k8s
+# Template for a game namespace (no game is managed right now):
+# ---
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: RoleBinding
+# metadata:
+#   name: telegram-games-k8s-control
+#   namespace: <game-namespace>
+# roleRef:
+#   apiGroup: rbac.authorization.k8s.io
+#   kind: ClusterRole
+#   name: telegram-games-k8s-control
+# subjects:
+#   - kind: ServiceAccount
+#     name: telegram-games-k8s
+#     namespace: telegram-games-k8s

@@ -16,7 +16,7 @@ only holds the Flux/Helm deployment (bjw-s `app-template`).
 | `ghcr-pull-secret.yaml` | SOPS-encrypted dockerconfig to pull the private GHCR image                                                            |
 | `helmrelease.yaml`      | app-template release (long-polling, no Service/Ingress)                                                               |
 
-Each game runs in its own namespace (`minecraft`, `satisfactory`, …), so the bot can
+Each game runs in its own namespace (`minecraft`, `factorio`, …), so the bot can
 _list_ workloads cluster-wide. It can only _patch_ (start/stop/restart) in namespaces
 that have a `telegram-games-k8s-control` RoleBinding, so a leaked bot token or bot bug
 can't touch anything outside the game namespaces.
@@ -44,8 +44,8 @@ can't touch anything outside the game namespaces.
    ```
 
    Add these labels to the `Deployment`/`StatefulSet` of each game (e.g. under
-   `games/minecraft`, `games/satisfactory`), and add a RoleBinding for the game's
-   namespace in `rbac.yaml` (copy the `satisfactory` one). Without it the bot lists the
+   `games/minecraft`, `games/factorio`), and add a RoleBinding for the game's
+   namespace in `rbac.yaml` (uncomment and copy the template at the end). Without it the bot lists the
    server but start/stop/restart fail with `forbidden`.
 
 3. **Image pull access.** The image is the private `ghcr.io/tobimichael96/telegram-games-k8s`.
