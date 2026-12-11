@@ -23,8 +23,10 @@ spec:
           value: "/var/lib/rancher/rke2/agent/etc/containerd/config.toml"
         - name: CONTAINERD_SOCKET
           value: /run/k3s/containerd/containerd.sock
+        # GPUs reach workloads via CDI from the device plugin, so an unprivileged pod must not
+        # get one just by setting NVIDIA_VISIBLE_DEVICES. The toolkit defaults to true.
         - name: ACCEPT_NVIDIA_VISIBLE_DEVICES_ENVVAR_WHEN_UNPRIVILEGED
-          value: "true"
+          value: "false"
         - name: ACCEPT_NVIDIA_VISIBLE_DEVICES_AS_VOLUME_MOUNTS
           value: "false"
         - name: RUNTIME_CONFIG_SOURCE
