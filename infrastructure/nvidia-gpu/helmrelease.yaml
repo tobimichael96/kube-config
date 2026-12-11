@@ -31,6 +31,9 @@ spec:
           value: "file"
     driver:
       enabled: false
+    # CDI is on (chart default) and GPU pods use the nvidia-cdi RuntimeClass, so the device
+    # list strategy is left to the operator (cdi-annotations,cdi-cri). Since v26.7.3 it
+    # rejects a user-set DEVICE_LIST_STRATEGY without a CDI strategy.
     devicePlugin:
       enabled: true
       env:
@@ -38,16 +41,12 @@ spec:
           value: "true"
         - name: FAIL_ON_INIT_ERROR
           value: "true"
-        - name: DEVICE_LIST_STRATEGY
-          value: envvar
         - name: DEVICE_ID_STRATEGY
           value: uuid
         - name: NVIDIA_VISIBLE_DEVICES
           value: all
         - name: NVIDIA_DRIVER_CAPABILITIES
           value: all
-        - name: CDI_ENABLED
-          value: "false"
       config:
         name: time-slicing-config
         create: true
@@ -60,10 +59,6 @@ spec:
                 resources:
                 - name: nvidia.com/gpu
                   replicas: 5
-            flags:
-              plugin:
-                deviceListStrategy:
-                - envvar
     operator:
       defaultRuntime: containerd
     # No Prometheus in the cluster, so nothing scrapes the exporter; it only polled the GPU
