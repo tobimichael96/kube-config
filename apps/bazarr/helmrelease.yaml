@@ -37,7 +37,6 @@ spec:
               tag: 1.6.2
             env:
               TZ: "Europe/Berlin"
-              NVIDIA_VISIBLE_DEVICES: "all"
               NVIDIA_DRIVER_CAPABILITIES: "all"
             resources:
               requests:
