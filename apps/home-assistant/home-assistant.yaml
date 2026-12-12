@@ -78,3 +78,20 @@ spec:
         enabled: true
         type: hostPath
         hostPath: /var/run/dbus
+      # Media disks, read-only — only for System Monitor disk-usage sensors
+      media-films:
+        enabled: true
+        type: hostPath
+        hostPath: /mnt/internal/media/films
+        hostPathType: Directory
+        globalMounts:
+          - path: /mnt/internal/media/films
+            readOnly: true
+      media-shows:
+        enabled: true
+        type: hostPath
+        hostPath: /mnt/internal/media/shows
+        hostPathType: Directory
+        globalMounts:
+          - path: /mnt/internal/media/shows
+            readOnly: true
