@@ -34,6 +34,10 @@ spec:
             type: custom-formats
             service: radarr
             path: /custom-formats/radarr
+          - name: local-sonarr
+            type: custom-formats
+            service: sonarr
+            path: /custom-formats/sonarr
     envFrom:
       - secretRef:
           name: recyclarr-api-keys
@@ -41,9 +45,15 @@ spec:
       - name: custom-formats-radarr
         configMap:
           name: recyclarr-custom-formats-radarr
+      - name: custom-formats-sonarr
+        configMap:
+          name: recyclarr-custom-formats-sonarr
     extraVolumeMounts:
       - name: custom-formats-radarr
         mountPath: /custom-formats/radarr
+        readOnly: true
+      - name: custom-formats-sonarr
+        mountPath: /custom-formats/sonarr
         readOnly: true
     persistence:
       state:

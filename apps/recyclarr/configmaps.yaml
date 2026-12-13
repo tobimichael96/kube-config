@@ -203,6 +203,16 @@ data:
             assign_scores_to:
               - name: Original
 
+          # Local formats (see the recyclarr-custom-formats-sonarr ConfigMap)
+          - trash_ids:
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a21 # DTS (glued tag), e.g. DTSD
+            assign_scores_to: *sonarr_both_profiles
+            score: -10000
+          - trash_ids:
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a22 # German DL, channels unknown
+            assign_scores_to: *sonarr_both_profiles
+            score: -1000
+
     radarr:
       radarr:
         base_url: http://radarr.radarr.svc.cluster.local
@@ -385,11 +395,19 @@ data:
             assign_scores_to:
               - name: Original
 
-          # Local format (see the recyclarr-custom-formats-radarr ConfigMap)
+          # Local formats (see the recyclarr-custom-formats-radarr ConfigMap)
           - trash_ids:
               - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a10 # Director's Cut / Extended
             assign_scores_to: *radarr_both_profiles
             score: 50
+          - trash_ids:
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a11 # DTS (glued tag), e.g. DTSD
+            assign_scores_to: *radarr_both_profiles
+            score: -10000
+          - trash_ids:
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a12 # German DL, channels unknown
+            assign_scores_to: *radarr_both_profiles
+            score: -1000
 ---
 # Radarr custom formats that the TRaSH Guides don't have, synced through a local
 # resource provider (see settings in helmrelease.yaml).
@@ -424,6 +442,130 @@ data:
           "required": false,
           "fields": {
             "value": "\\bExtended([ ._-]?(Cut|Edition))?\\b"
+          }
+        }
+      ]
+    }
+  dts-glued.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a11",
+      "trash_scores": {
+        "default": -10000
+      },
+      "name": "DTS (glued tag)",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "DTS glued to a language or variant letter",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": "\\bDTS(D|E|HD|HDMA|MA|X|ES)\\b"
+          }
+        }
+      ]
+    }
+  german-dl-channels-unknown.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a12",
+      "trash_scores": {
+        "default": -1000
+      },
+      "name": "German DL, channels unknown",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "German dual language",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": "\\bGerman\\b.*\\bDL\\b"
+          }
+        },
+        {
+          "name": "No channel count",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": true,
+          "required": true,
+          "fields": {
+            "value": "[^0-9][1-8][ .][0-1]\\b"
+          }
+        },
+        {
+          "name": "No Stereo/Mono",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": true,
+          "required": true,
+          "fields": {
+            "value": "\\b(Stereo|Mono)\\b"
+          }
+        }
+      ]
+    }
+---
+# Sonarr custom formats that the TRaSH Guides don't have (see settings in helmrelease.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recyclarr-custom-formats-sonarr
+  namespace: recyclarr
+data:
+  dts-glued.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a21",
+      "trash_scores": {
+        "default": -10000
+      },
+      "name": "DTS (glued tag)",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "DTS glued to a language or variant letter",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": "\\bDTS(D|E|HD|HDMA|MA|X|ES)\\b"
+          }
+        }
+      ]
+    }
+  german-dl-channels-unknown.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a22",
+      "trash_scores": {
+        "default": -1000
+      },
+      "name": "German DL, channels unknown",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "German dual language",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": "\\bGerman\\b.*\\bDL\\b"
+          }
+        },
+        {
+          "name": "No channel count",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": true,
+          "required": true,
+          "fields": {
+            "value": "[^0-9][1-8][ .][0-1]\\b"
+          }
+        },
+        {
+          "name": "No Stereo/Mono",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": true,
+          "required": true,
+          "fields": {
+            "value": "\\b(Stereo|Mono)\\b"
           }
         }
       ]
