@@ -27,8 +27,13 @@ data:
         media_management:
           propers_and_repacks: do_not_prefer
 
+        # Guide sizes, except the Bluray minimums: the guide's floor is meant for x264 and
+        # would reject the compact x265 Blu-ray encodes, so they get the WEB minimum.
         quality_definition:
           type: series
+          qualities:
+            - {name: Bluray-1080p, min: 15}
+            - {name: Bluray-2160p, min: 25}
 
         quality_profiles:
           - name: English
@@ -167,8 +172,13 @@ data:
         media_management:
           propers_and_repacks: do_not_prefer
 
+        # Guide sizes, except the Bluray minimums: the guide's floor is meant for x264 and
+        # would reject the compact x265 Blu-ray encodes, so they get the WEB minimum.
         quality_definition:
           type: movie
+          qualities:
+            - {name: Bluray-1080p, min: 15}
+            - {name: Bluray-2160p, min: 25}
 
         quality_profiles:
           - name: English
