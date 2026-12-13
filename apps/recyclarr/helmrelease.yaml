@@ -23,7 +23,6 @@ spec:
     cronJob:
       schedule: "0 4 * * *"
       timeZone: Europe/Berlin
-      suspend: true
       successfulJobsHistoryLimit: 1
       failedJobsHistoryLimit: 2
     configs:
