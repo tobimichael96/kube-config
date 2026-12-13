@@ -169,3 +169,13 @@ metadata:
 spec:
   interval: 1h0m0s
   url: https://jitsi-contrib.github.io/jitsi-helm/
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: recyclarr
+  namespace: flux-system
+spec:
+  type: oci
+  interval: 1h0m0s
+  url: oci://ghcr.io/recyclarr/charts

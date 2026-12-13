@@ -1,0 +1,337 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recyclarr-config
+  namespace: recyclarr
+data:
+  recyclarr.yml: |
+    # Two profiles per app, both 1080p only and size-capped:
+    # - "English 1080p": English first, German as fallback, every other language blocked.
+    #   "Language: Not English" costs more than any English release can score, so any English
+    #   release beats any German one, and a German file is upgraded once English shows up.
+    # - "Original 1080p": original audio only (subtitles come from Bazarr). For every title
+    #   whose original language is not English, German originals included.
+    # A release without a language tag counts as the original language in Sonarr and Radarr.
+    # All 1080p qualities share one group, so the custom format score (language, release group
+    # tier, audio) decides between them, not Bluray-vs-WEB.
+    # Lossless and DTS audio, 6.1/7.1 and the usual junk are blocked at -10000.
+
+    sonarr:
+      sonarr:
+        base_url: http://sonarr.sonarr.svc.cluster.local:8989
+        api_key: !env_var SONARR_API_KEY
+        delete_old_custom_formats: true
+
+        media_management:
+          propers_and_repacks: do_not_prefer
+
+        quality_profiles:
+          - name: English 1080p
+            reset_unmatched_scores:
+              enabled: true
+            upgrade:
+              allowed: true
+              until_quality: 1080p
+              until_score: 1800
+            min_format_score: -2000
+            min_upgrade_format_score: 1
+            quality_sort: top
+            qualities: &sonarr_qualities
+              - name: 1080p
+                qualities:
+                  - WEBDL-1080p
+                  - WEBRip-1080p
+                  - Bluray-1080p
+                  - HDTV-1080p
+            # MB per minute: a 45-minute episode lands between ~0.2 and ~1.8 GB.
+            quality_definition: &sonarr_sizes
+              type: series
+              qualities:
+                - {name: WEBDL-1080p, min: 5, preferred: 20, max: 40}
+                - {name: WEBRip-1080p, min: 5, preferred: 20, max: 40}
+                - {name: Bluray-1080p, min: 5, preferred: 20, max: 40}
+                - {name: HDTV-1080p, min: 5, preferred: 20, max: 40}
+          - name: Original 1080p
+            reset_unmatched_scores:
+              enabled: true
+            upgrade:
+              allowed: true
+              until_quality: 1080p
+              until_score: 1800
+            min_format_score: 0
+            min_upgrade_format_score: 1
+            quality_sort: top
+            qualities: *sonarr_qualities
+            quality_definition: *sonarr_sizes
+
+        custom_formats:
+          # Language
+          - trash_ids:
+              - 133589380b89f8f8394320901529bac1 # Not German or English
+            assign_scores_to:
+              - name: English 1080p
+                score: -35000
+          - trash_ids:
+              - 69aa1e159f97d860440b04cd6d590c4f # Language: Not English
+            assign_scores_to:
+              - name: English 1080p
+                score: -2000
+          - trash_ids:
+              - ae575f95ab639ba5d15f663bf019e3e8 # Language: Not Original
+            assign_scores_to:
+              - name: Original 1080p
+                score: -10000
+
+          # Audio: compact lossy formats preferred, lossless/DTS/6.1/7.1 blocked
+          - trash_ids:
+              - 63487786a8b01b7f20dd2bc90dd4a477 # DD+
+              - 4232a509ce60c4e208d13825b7c06264 # DD+ ATMOS
+            assign_scores_to: &sonarr_both_profiles
+              - name: English 1080p
+              - name: Original 1080p
+            score: 100
+          - trash_ids:
+              - dbe00161b08a25ac6154c55f95e6318d # DD
+            assign_scores_to: *sonarr_both_profiles
+            score: 75
+          - trash_ids:
+              - a50b8a0c62274a7c38b09a9619ba9d86 # AAC
+              - 28f6ef16d61e2d1adfce3156ed8257e3 # Opus
+            assign_scores_to: *sonarr_both_profiles
+            score: 50
+          - trash_ids:
+              - 0d7824bb924701997f874e7ff7d4844a # TrueHD ATMOS
+              - 9d00418ba386a083fbf4d58235fc37ef # DTS X
+              - b6fbafa7942952a13e17e2b1152b539a # ATMOS (undefined)
+              - 1808e4b9cee74e064dfae3f1db99dbfe # TrueHD
+              - c429417a57ea8c41d57e6990a8b0033f # DTS-HD MA
+              - 851bd64e04c9374c51102be3dd9ae4cc # FLAC
+              - 30f70576671ca933adbdcfc736a69718 # PCM
+              - cfa5fbd8f02a86fc55d8d223d06a5e1f # DTS-HD HRA
+              - c1a25cd67b5d2e08287c957b1eb903ec # DTS-ES
+              - 5964f2a8b3be407d083498e4459d05d0 # DTS
+              - 204c8c3e7315bb0ea81332774fa888d6 # 7.1 Surround
+              - 9fb6d778592c293467437593ef394bf1 # 6.1 Surround
+            assign_scores_to: *sonarr_both_profiles
+            score: -10000
+
+          # Unwanted
+          - trash_ids:
+              - 85c61753df5da1fb2aab6f2a47426b09 # BR-DISK
+              - 9c11cd3f07101cdba90a2d81cf0e56b4 # LQ
+              - e2315f990da2e2cbfc9fa5b7a6fcfe48 # LQ (Release Title)
+              - fbcb31d8dabd2a319072b84fc0b7249c # Extras
+              - 23297a736ca77c0fc8e70f8edd7ee56c # Upscaled
+              - 32b367365729d530ca1c124a0b180c64 # Bad Dual Groups
+              - 15a05bc7c1a36e2b57fd628f8977e2fc # AV1
+              - e1a997ddb54e3ecbfe06341ad323c458 # Obfuscated
+              - 06d66ab109d4d2eddb2794d21526d140 # Retags
+              - e3515e519f3b1360cbfc17651944354c # Anime LQ Groups
+            assign_scores_to: *sonarr_both_profiles
+            score: -10000
+
+          # Release group tiers and repacks (guide scores)
+          - trash_ids:
+              - e6258996055b9fbab7e9cb2f75819294 # WEB Tier 01
+              - 58790d4e2fdcd9733aa7ae68ba2bb503 # WEB Tier 02
+              - d84935abd3f8556dcd51d4f27e22d0a6 # WEB Tier 03
+              - d0c516558625b04b363fa6c5c2c7cfd4 # WEB Scene
+              - d6819cba26b1a6508138d25fb5e32293 # HD Bluray Tier 01
+              - c2216b7b8aa545dc1ce8388c618f8d57 # HD Bluray Tier 02
+              - ec8fa7296b64e8cd390a1600981f3923 # Repack/Proper
+              - eb3d5cc0a2be0db205fb823640db6a3c # Repack2
+              - 44e7c4de10ae50265753082e5dc76047 # Repack3
+            assign_scores_to: *sonarr_both_profiles
+          - trash_ids:
+              - e0014372773c8f0e1bef8824f00c7dc4 # Anime Web Tier 01
+              - 19180499de5ef2b84b6ec59aae444696 # Anime Web Tier 02
+              - c27f2ae6a4e82373b0f1da094e2489ad # Anime Web Tier 03
+              - 4fd5528a3a8024e6b49f9c67053ea5f3 # Anime Web Tier 04
+              - 29c2a13d091144f63307e4a8ce963a39 # Anime Web Tier 05
+              - dc262f88d74c651b12e9d90b39f6c753 # Anime Web Tier 06
+            assign_scores_to:
+              - name: Original 1080p
+
+    radarr:
+      radarr:
+        base_url: http://radarr.radarr.svc.cluster.local
+        api_key: !env_var RADARR_API_KEY
+        delete_old_custom_formats: true
+
+        media_management:
+          propers_and_repacks: do_not_prefer
+
+        # Radarr keeps quality sizes per instance, not per profile.
+        # MB per minute: a two-hour film lands between ~1.2 and ~7.2 GB.
+        quality_definition:
+          type: movie
+          qualities:
+            - {name: WEBDL-1080p, min: 10, preferred: 35, max: 60}
+            - {name: WEBRip-1080p, min: 10, preferred: 35, max: 60}
+            - {name: Bluray-1080p, min: 10, preferred: 35, max: 60}
+
+        quality_profiles:
+          - name: English 1080p
+            language: Any
+            reset_unmatched_scores:
+              enabled: true
+            upgrade:
+              allowed: true
+              until_quality: 1080p
+              until_score: 1800
+            min_format_score: -2000
+            min_upgrade_format_score: 1
+            quality_sort: top
+            qualities: &radarr_qualities
+              - name: 1080p
+                qualities:
+                  - WEBDL-1080p
+                  - WEBRip-1080p
+                  - Bluray-1080p
+          - name: Original 1080p
+            language: Any
+            reset_unmatched_scores:
+              enabled: true
+            upgrade:
+              allowed: true
+              until_quality: 1080p
+              until_score: 1800
+            min_format_score: 0
+            min_upgrade_format_score: 1
+            quality_sort: top
+            qualities: *radarr_qualities
+
+        custom_formats:
+          # Language
+          - trash_ids:
+              - 4eadb75fb23d09dfc0a8e3f687e72287 # Not German or English
+            assign_scores_to:
+              - name: English 1080p
+                score: -35000
+          - trash_ids:
+              - 0dc8aec3bd1c47cd6c40c46ecd27e846 # Language: Not English
+            assign_scores_to:
+              - name: English 1080p
+                score: -2000
+          - trash_ids:
+              - d6e9318c875905d6cfb5bee961afcea9 # Language: Not Original
+            assign_scores_to:
+              - name: Original 1080p
+                score: -10000
+
+          # Audio: compact lossy formats preferred, lossless/DTS/6.1/7.1 blocked
+          - trash_ids:
+              - 185f1dd7264c4562b9022d963ac37424 # DD+
+              - 1af239278386be2919e1bcee0bde047e # DD+ ATMOS
+            assign_scores_to: &radarr_both_profiles
+              - name: English 1080p
+              - name: Original 1080p
+            score: 100
+          - trash_ids:
+              - c2998bd0d90ed5621d8df281e839436e # DD
+            assign_scores_to: *radarr_both_profiles
+            score: 75
+          - trash_ids:
+              - 240770601cc226190c367ef59aba7463 # AAC
+              - a061e2e700f81932daf888599f8a8273 # Opus
+            assign_scores_to: *radarr_both_profiles
+            score: 50
+          - trash_ids:
+              - 496f355514737f7d83bf7aa4d24f8169 # TrueHD ATMOS
+              - 2f22d89048b01681dde8afe203bf2e95 # DTS X
+              - 417804f7f2c4308c1f4c5d380d4c4475 # ATMOS (undefined)
+              - 3cafb66171b47f226146a0770576870f # TrueHD
+              - dcf3ec6938fa32445f590a4da84256cd # DTS-HD MA
+              - a570d4a0e56a2874b64e5bfa55202a1b # FLAC
+              - e7c2fcae07cbada050a0af3357491d7b # PCM
+              - 8e109e50e0a0b83a5098b056e13bf6db # DTS-HD HRA
+              - f9f847ac70a0af62ea4a08280b859636 # DTS-ES
+              - 1c1a4c5e823891c75bc50380a6866f73 # DTS
+              - e77382bcfeba57cb83744c9c5449b401 # 7.1 Surround
+              - 6fd7b090c3f7317502ab3b63cc7f51e3 # 6.1 Surround
+            assign_scores_to: *radarr_both_profiles
+            score: -10000
+
+          # Unwanted
+          - trash_ids:
+              - ed38b889b31be83fda192888e2286d83 # BR-DISK
+              - 90a6f9a284dff5103f6346090e6280c8 # LQ
+              - e204b80c87be9497a8a6eaff48f72905 # LQ (Release Title)
+              - b8cd450cbfa689c0259a01d9e29ba3d6 # 3D
+              - 0a3f082873eb454bde444150b70253cc # Extras
+              - bfd8eb01832d646a0a89c4deb46f8564 # Upscaled
+              - b6832f586342ef70d9c128d40c07b872 # Bad Dual Groups
+              - cae4ca30163749b891686f95532519bd # AV1
+              - c465ccc73923871b3eb1802042331306 # Line/Mic Dubbed
+              - 712d74cd88bceb883ee32f773656b1f5 # Sing-Along Versions
+              - 7357cf5161efbf8c4d5d0c30b4815ee2 # Obfuscated
+              - 5c44f52a8714fdd79bb4d98e2673be1f # Retags
+            assign_scores_to: *radarr_both_profiles
+            score: -10000
+
+          # Release group tiers and repacks (guide scores)
+          - trash_ids:
+              - c20f169ef63c5f40c2def54abaf4438e # WEB Tier 01
+              - 403816d65392c79236dcb6dd591aeda4 # WEB Tier 02
+              - af94e0fe497124d1f9ce732069ec8c3b # WEB Tier 03
+              - ed27ebfef2f323e964fb1f61391bcb35 # HD Bluray Tier 01
+              - c20c8647f2746a1f4c4262b0fbbeeeae # HD Bluray Tier 02
+              - 5608c71bcebba0a5e666223bae8c9227 # HD Bluray Tier 03
+              - e7718d7a3ce595f289bfee26adc178f5 # Repack/Proper
+              - ae43b294509409a6a13919dedd4764c4 # Repack2
+              - 5caaaa1c08c1742aa4342d8c4cc463f2 # Repack3
+            assign_scores_to: *radarr_both_profiles
+          - trash_ids:
+              - 8167cffba4febfb9a6988ef24f274e7e # Anime Web Tier 01
+              - 8526c54e36b4962d340fce52ef030e76 # Anime Web Tier 02
+              - de41e72708d2c856fa261094c85e965d # Anime Web Tier 03
+              - 9edaeee9ea3bcd585da9b7c0ac3fc54f # Anime Web Tier 04
+              - 22d953bbe897857b517928f3652b8dd3 # Anime Web Tier 05
+              - a786fbc0eae05afe3bb51aee3c83a9d4 # Anime Web Tier 06
+            assign_scores_to:
+              - name: Original 1080p
+
+          # Local format (see the recyclarr-custom-formats-radarr ConfigMap)
+          - trash_ids:
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a10 # Director's Cut / Extended
+            assign_scores_to: *radarr_both_profiles
+            score: 50
+---
+# Radarr custom formats that the TRaSH Guides don't have, synced through a local
+# resource provider (see settings in helmrelease.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recyclarr-custom-formats-radarr
+  namespace: recyclarr
+data:
+  directors-cut-extended.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a10",
+      "trash_scores": {
+        "default": 50
+      },
+      "name": "Director's Cut / Extended",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "Director's Cut",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": false,
+          "required": false,
+          "fields": {
+            "value": "\\bDirector'?s[ ._-]?Cut\\b"
+          }
+        },
+        {
+          "name": "Extended",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": false,
+          "required": false,
+          "fields": {
+            "value": "\\bExtended([ ._-]?(Cut|Edition))?\\b"
+          }
+        }
+      ]
+    }

@@ -1,0 +1,57 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app recyclarr
+  namespace: *app
+spec:
+  chart:
+    spec:
+      chart: recyclarr
+      version: 9.1.0
+      sourceRef:
+        kind: HelmRepository
+        name: recyclarr
+        namespace: flux-system
+  interval: 5m
+  releaseName: *app
+  targetNamespace: *app
+  values:
+    # No server or web UI: a nightly Job runs `recyclarr sync` and exits.
+    controller:
+      kind: CronJob
+    cronJob:
+      schedule: "0 4 * * *"
+      timeZone: Europe/Berlin
+      suspend: true
+      successfulJobsHistoryLimit: 1
+      failedJobsHistoryLimit: 2
+    configs:
+      existingConfigMap: recyclarr-config
+    settings:
+      content: |
+        resource_providers:
+          - name: local-radarr
+            type: custom-formats
+            service: radarr
+            path: /custom-formats/radarr
+    envFrom:
+      - secretRef:
+          name: recyclarr-api-keys
+    extraVolumes:
+      - name: custom-formats-radarr
+        configMap:
+          name: recyclarr-custom-formats-radarr
+    extraVolumeMounts:
+      - name: custom-formats-radarr
+        mountPath: /custom-formats/radarr
+        readOnly: true
+    persistence:
+      state:
+        existingClaim: recyclarr-state-pvc
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
