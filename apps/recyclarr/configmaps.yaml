@@ -20,8 +20,8 @@ data:
     # 2160p Blu-ray encodes must name their audio (unnamed usually means a lossless track).
     # Audio should be compact: stereo earns a bonus, 5.1 costs 2000 (more than any release
     # group tier is worth, so stereo or untagged wins at the same resolution, but 5.1 is
-    # still taken when nothing else exists). 6.1/7.1, every Atmos flavour, lossless and DTS
-    # are blocked at -10000. Releases that don't name their audio stay allowed. FLAC is allowed in "Original"
+    # still taken when nothing else exists); DD+ Atmos is ranked down the same way. 6.1/7.1,
+    # TrueHD and undefined Atmos, lossless and DTS are blocked at -10000. Releases that don't name their audio stay allowed. FLAC is allowed in "Original"
     # for anime Blu-ray releases. Dolby Vision without HDR fallback and the usual junk are
     # blocked too.
 
@@ -123,7 +123,7 @@ data:
               - name: Original
                 score: -10000
 
-          # Audio: stereo preferred, 5.1 ranked down; 6.1/7.1, Atmos, lossless/DTS and DV without HDR fallback blocked
+          # Audio: stereo preferred, 5.1 and DD+ Atmos ranked down; 6.1/7.1, TrueHD/undefined Atmos, lossless/DTS and DV without HDR fallback blocked
           - trash_ids:
               - 63487786a8b01b7f20dd2bc90dd4a477 # DD+
             assign_scores_to: &sonarr_both_profiles
@@ -147,6 +147,12 @@ data:
               - 3fbafa924f361e66fbc6187af82dfa85 # 5.1 Surround
             assign_scores_to: *sonarr_both_profiles
             score: -2000
+          # DD+ Atmos is lossy and about as big as DD+ 5.1. Its releases almost always carry
+          # a 5.1 tag as well, so together they land at -2500, just below plain 5.1.
+          - trash_ids:
+              - 4232a509ce60c4e208d13825b7c06264 # DD+ ATMOS
+            assign_scores_to: *sonarr_both_profiles
+            score: -500
           - trash_ids:
               - 0d7824bb924701997f874e7ff7d4844a # TrueHD ATMOS
               - 9d00418ba386a083fbf4d58235fc37ef # DTS X
@@ -159,7 +165,6 @@ data:
               - 5964f2a8b3be407d083498e4459d05d0 # DTS
               - 204c8c3e7315bb0ea81332774fa888d6 # 7.1 Surround
               - 9fb6d778592c293467437593ef394bf1 # 6.1 Surround
-              - 4232a509ce60c4e208d13825b7c06264 # DD+ ATMOS
               - 9b27ab6498ec0f31a3353992e19434ca # DV (w/o HDR fallback)
             assign_scores_to: *sonarr_both_profiles
             score: -10000
@@ -314,7 +319,7 @@ data:
               - name: Original
                 score: -10000
 
-          # Audio: stereo preferred, 5.1 ranked down; 6.1/7.1, Atmos, lossless/DTS and DV without HDR fallback blocked
+          # Audio: stereo preferred, 5.1 and DD+ Atmos ranked down; 6.1/7.1, TrueHD/undefined Atmos, lossless/DTS and DV without HDR fallback blocked
           - trash_ids:
               - 185f1dd7264c4562b9022d963ac37424 # DD+
             assign_scores_to: &radarr_both_profiles
@@ -338,6 +343,12 @@ data:
               - 77ff61788dfe1097194fd8743d7b4524 # 5.1 Surround
             assign_scores_to: *radarr_both_profiles
             score: -2000
+          # DD+ Atmos is lossy and about as big as DD+ 5.1. Its releases almost always carry
+          # a 5.1 tag as well, so together they land at -2500, just below plain 5.1.
+          - trash_ids:
+              - 1af239278386be2919e1bcee0bde047e # DD+ ATMOS
+            assign_scores_to: *radarr_both_profiles
+            score: -500
           - trash_ids:
               - 496f355514737f7d83bf7aa4d24f8169 # TrueHD ATMOS
               - 2f22d89048b01681dde8afe203bf2e95 # DTS X
@@ -350,7 +361,6 @@ data:
               - 1c1a4c5e823891c75bc50380a6866f73 # DTS
               - e77382bcfeba57cb83744c9c5449b401 # 7.1 Surround
               - 6fd7b090c3f7317502ab3b63cc7f51e3 # 6.1 Surround
-              - 1af239278386be2919e1bcee0bde047e # DD+ ATMOS
               - 923b6abef9b17f937fab56cfcf89e1f1 # DV (w/o HDR fallback)
             assign_scores_to: *radarr_both_profiles
             score: -10000
