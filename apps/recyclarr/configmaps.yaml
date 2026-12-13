@@ -15,7 +15,9 @@ data:
     #   whose original language is not English, German originals included.
     # A release without a language tag counts as the original language in Sonarr and Radarr.
     # Resolution ranks first; within a resolution the custom format score (language, audio,
-    # release group tier) decides. Upgrades continue until 2160p. Sizes follow the guide.
+    # release group tier) decides. Upgrades continue until 2160p. Sizes follow the guide,
+    # except 2160p, which is capped at ~25 GB per two hours, and lower Bluray minimums.
+    # 2160p Blu-ray encodes must name their audio (unnamed usually means a lossless track).
     # Audio should be compact: stereo earns a bonus, 5.1 costs 2000 (more than any release
     # group tier is worth, so stereo or untagged wins at the same resolution, but 5.1 is
     # still taken when nothing else exists). 6.1/7.1, every Atmos flavour, lossless and DTS
@@ -48,7 +50,10 @@ data:
           type: series
           qualities:
             - {name: Bluray-1080p, min: 15}
-            - {name: Bluray-2160p, min: 25}
+            # 2160p capped at 200 MB/min (~25 GB for a two-hour film) to keep out near-Remux encodes.
+            - {name: Bluray-2160p, min: 25, preferred: 190, max: 200}
+            - {name: WEBDL-2160p, preferred: 190, max: 200}
+            - {name: WEBRip-2160p, preferred: 190, max: 200}
 
         quality_profiles:
           - name: English
@@ -206,6 +211,7 @@ data:
           # Local formats (see the recyclarr-custom-formats-sonarr ConfigMap)
           - trash_ids:
               - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a21 # DTS (glued tag), e.g. DTSD
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a23 # UHD Bluray, audio not named (usually the disc's lossless track)
             assign_scores_to: *sonarr_both_profiles
             score: -10000
           - trash_ids:
@@ -235,7 +241,10 @@ data:
           type: movie
           qualities:
             - {name: Bluray-1080p, min: 15}
-            - {name: Bluray-2160p, min: 25}
+            # 2160p capped at 200 MB/min (~25 GB for a two-hour film) to keep out near-Remux encodes.
+            - {name: Bluray-2160p, min: 25, preferred: 190, max: 200}
+            - {name: WEBDL-2160p, preferred: 190, max: 200}
+            - {name: WEBRip-2160p, preferred: 190, max: 200}
 
         quality_profiles:
           - name: English
@@ -402,6 +411,7 @@ data:
             score: 50
           - trash_ids:
               - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a11 # DTS (glued tag), e.g. DTSD
+              - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a13 # UHD Bluray, audio not named (usually the disc's lossless track)
             assign_scores_to: *radarr_both_profiles
             score: -10000
           - trash_ids:
@@ -504,6 +514,44 @@ data:
         }
       ]
     }
+  uhd-bluray-audio-not-named.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a13",
+      "trash_scores": {
+        "default": -10000
+      },
+      "name": "UHD Bluray, audio not named",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "2160p",
+          "implementation": "ResolutionSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": 2160
+          }
+        },
+        {
+          "name": "Bluray",
+          "implementation": "SourceSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": 9
+          }
+        },
+        {
+          "name": "No audio codec in the name",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": true,
+          "required": true,
+          "fields": {
+            "value": "\\b(AAC|E-?AC-?3|AC-?3|DD\\+?|DDPA?|Opus|DTS|TrueHD|FLAC|L?PCM|MP3|Atmos)"
+          }
+        }
+      ]
+    }
 ---
 # Sonarr custom formats that the TRaSH Guides don't have (see settings in helmrelease.yaml).
 apiVersion: v1
@@ -566,6 +614,44 @@ data:
           "required": true,
           "fields": {
             "value": "\\b(Stereo|Mono)\\b"
+          }
+        }
+      ]
+    }
+  uhd-bluray-audio-not-named.json: |
+    {
+      "trash_id": "6b1e2bb0d5a44c3e9f0a7c8d2e4f6a23",
+      "trash_scores": {
+        "default": -10000
+      },
+      "name": "UHD Bluray, audio not named",
+      "includeCustomFormatWhenRenaming": false,
+      "specifications": [
+        {
+          "name": "2160p",
+          "implementation": "ResolutionSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": 2160
+          }
+        },
+        {
+          "name": "Bluray",
+          "implementation": "SourceSpecification",
+          "negate": false,
+          "required": true,
+          "fields": {
+            "value": 6
+          }
+        },
+        {
+          "name": "No audio codec in the name",
+          "implementation": "ReleaseTitleSpecification",
+          "negate": true,
+          "required": true,
+          "fields": {
+            "value": "\\b(AAC|E-?AC-?3|AC-?3|DD\\+?|DDPA?|Opus|DTS|TrueHD|FLAC|L?PCM|MP3|Atmos)"
           }
         }
       ]
