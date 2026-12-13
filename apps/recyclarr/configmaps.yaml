@@ -6,7 +6,8 @@ metadata:
   namespace: recyclarr
 data:
   recyclarr.yml: |
-    # Two profiles per app, both 1080p or better (2160p allowed, Remux and full discs not):
+    # Two profiles per app, both 1080p or better (2160p allowed, Remux and full discs not),
+    # with 720p as a fallback when nothing better exists:
     # - "English": English first, German as fallback, every other language blocked.
     #   "Language: Not English" costs more than any English release can score, so any English
     #   release beats any German one, and a German file is upgraded once English shows up.
@@ -26,6 +27,16 @@ data:
 
         media_management:
           propers_and_repacks: do_not_prefer
+
+        # Jellyfin-style names with the TVDB ID in the series folder.
+        media_naming:
+          series: jellyfin-tvdb
+          season: default
+          episodes:
+            rename: true
+            standard: default
+            daily: default
+            anime: default
 
         # Guide sizes, except the Bluray minimums: the guide's floor is meant for x264 and
         # would reject the compact x265 Blu-ray encodes, so they get the WEB minimum.
@@ -56,6 +67,13 @@ data:
                   - WEBRip-1080p
                   - Bluray-1080p
                   - HDTV-1080p
+              # Fallback when nothing in 1080p or better exists; upgraded once it does.
+              - name: 720p
+                qualities:
+                  - WEBDL-720p
+                  - WEBRip-720p
+                  - Bluray-720p
+                  - HDTV-720p
           - name: Original
             reset_unmatched_scores:
               enabled: true
@@ -172,6 +190,13 @@ data:
         media_management:
           propers_and_repacks: do_not_prefer
 
+        # Jellyfin-style names with the IMDb ID in folder and file names.
+        media_naming:
+          folder: jellyfin-imdb
+          movie:
+            rename: true
+            standard: jellyfin-imdb
+
         # Guide sizes, except the Bluray minimums: the guide's floor is meant for x264 and
         # would reject the compact x265 Blu-ray encodes, so they get the WEB minimum.
         quality_definition:
@@ -201,6 +226,12 @@ data:
                   - WEBDL-1080p
                   - WEBRip-1080p
                   - Bluray-1080p
+              # Fallback when nothing in 1080p or better exists; upgraded once it does.
+              - name: 720p
+                qualities:
+                  - WEBDL-720p
+                  - WEBRip-720p
+                  - Bluray-720p
           - name: Original
             language: Any
             reset_unmatched_scores:
