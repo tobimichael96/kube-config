@@ -89,7 +89,7 @@ spec:
                 custom: true
                 spec:
                   exec:
-                    command: ["pg_isready", "-U", "postgres"]
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
                   initialDelaySeconds: 15
                   periodSeconds: 30
                   timeoutSeconds: 5
@@ -99,7 +99,7 @@ spec:
                 custom: true
                 spec:
                   exec:
-                    command: ["pg_isready", "-U", "postgres"]
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
                   initialDelaySeconds: 5
                   periodSeconds: 10
                   timeoutSeconds: 5
