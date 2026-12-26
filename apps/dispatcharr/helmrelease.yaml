@@ -34,7 +34,7 @@ spec:
           disable-ipv6:
             image: &gluetunImage
               repository: ghcr.io/qdm12/gluetun
-              tag: v3.41.3
+              tag: v3.41.4
             command: ["/bin/sh", "-c", "set -e; ip -6 addr flush dev eth0; ip -6 route flush dev eth0 table all; ip -6 route show table all"]
             securityContext:
               capabilities:
