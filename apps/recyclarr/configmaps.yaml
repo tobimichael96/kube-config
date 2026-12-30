@@ -20,8 +20,9 @@ data:
     # 2160p Blu-ray encodes must name their audio (unnamed usually means a lossless track).
     # Audio should be compact: stereo earns a bonus, 5.1 costs 2000 (more than any release
     # group tier is worth, so stereo or untagged wins at the same resolution, but 5.1 is
-    # still taken when nothing else exists); DD+ Atmos is ranked down the same way. 6.1/7.1,
-    # TrueHD and undefined Atmos, lossless and DTS are blocked at -10000. Releases that don't name their audio stay allowed. FLAC is allowed in "Original"
+    # still taken when nothing else exists); DD+ Atmos is ranked down the same way. In Sonarr's
+    # "English", HDR earns 2000, so HDR with 5.1 can beat SDR stereo from an unranked group. 6.1/7.1,
+    # TrueHD and undefined Atmos, lossless and DTS are blocked (-15000 in Sonarr, -10000 in Radarr). Releases that don't name their audio stay allowed. FLAC is allowed in "Original"
     # for anime Blu-ray releases. Dolby Vision without HDR fallback and the usual junk are
     # blocked too.
 
@@ -62,8 +63,8 @@ data:
             upgrade:
               allowed: true
               until_quality: 2160p
-              until_score: 1800
-            min_format_score: -7500  # below German + 5.1 (-7000), above blocked + all bonuses (-7700)
+              until_score: 3800  # top release group tier (1800) + HDR (2000)
+            min_format_score: -9500  # below German + 5.1 Atmos (-9400), above blocked + all bonuses (-10893)
             min_upgrade_format_score: 1
             quality_sort: top
             qualities: &sonarr_qualities
@@ -116,7 +117,7 @@ data:
               - 69aa1e159f97d860440b04cd6d590c4f # Language: Not English
             assign_scores_to:
               - name: English
-                score: -5000
+                score: -7000  # more than all bonuses incl. HDR (4107) + English 5.1 Atmos (-2500)
           - trash_ids:
               - ae575f95ab639ba5d15f663bf019e3e8 # Language: Not Original
             assign_scores_to:
@@ -167,14 +168,22 @@ data:
               - 9fb6d778592c293467437593ef394bf1 # 6.1 Surround
               - 9b27ab6498ec0f31a3353992e19434ca # DV (w/o HDR fallback)
             assign_scores_to: *sonarr_both_profiles
-            score: -10000
+            score: -15000
           - trash_ids:
               - 851bd64e04c9374c51102be3dd9ae4cc # FLAC
             assign_scores_to:
               - name: English
-                score: -10000
+                score: -15000
               - name: Original
                 score: 0
+
+          # HDR (English only): worth more than any release group tier, so an SDR release from a
+          # better group no longer replaces an HDR file at the same resolution.
+          - trash_ids:
+              - 505d871304820ba7106b693be6fe4a9e # HDR (HDR10, HDR10+, HLG, PQ)
+            assign_scores_to:
+              - name: English
+                score: 2000 # above HD Bluray Tier 01 (1800) + DD+ (100); keep in step with the English limits above
 
           # Unwanted
           - trash_ids:
@@ -189,7 +198,7 @@ data:
               - 06d66ab109d4d2eddb2794d21526d140 # Retags
               - e3515e519f3b1360cbfc17651944354c # Anime LQ Groups
             assign_scores_to: *sonarr_both_profiles
-            score: -10000
+            score: -15000
 
           # Release group tiers and repacks (guide scores)
           - trash_ids:
@@ -218,7 +227,7 @@ data:
               - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a21 # DTS (glued tag), e.g. DTSD
               - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a23 # UHD Bluray, audio not named (usually the disc's lossless track)
             assign_scores_to: *sonarr_both_profiles
-            score: -10000
+            score: -15000
           - trash_ids:
               - 6b1e2bb0d5a44c3e9f0a7c8d2e4f6a22 # German DL, channels unknown
             assign_scores_to: *sonarr_both_profiles
